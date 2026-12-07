@@ -1,7 +1,7 @@
 package smile_toolb.client.compat;
 
 import org.lwjgl.glfw.GLFW;
-import smile_libbox.api.event.InputEvents;
+import smile_toolb.client.compat.InputEvents;
 import smile_libbox.api.ui.Ui;
 import smile_toolb.SmileSToolb;
 import smile_toolb.client.config.SmileConfig;

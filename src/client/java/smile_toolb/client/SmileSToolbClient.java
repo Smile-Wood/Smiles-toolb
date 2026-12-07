@@ -2,15 +2,11 @@ package smile_toolb.client;
 
 import net.fabricmc.api.ClientModInitializer;
 import org.lwjgl.glfw.GLFW;
-import smile_libbox.api.event.ChatDraftEvents;
-import smile_libbox.api.link.ModLinks;
 import smile_libbox.api.ui.ConfigSpec;
 import smile_libbox.api.ui.Ui;
 import smile_toolb.SmileSToolb;
 import smile_toolb.client.chat.ChatDraftStore;
-import smile_toolb.client.combat.ArmorLock;
-import smile_toolb.client.combat.MaceSlam;
-import smile_toolb.client.compat.BarSelection;
+import smile_toolb.client.compat.ChatDraftEvents;
 import smile_toolb.client.compat.ExitKeys;
 import smile_toolb.client.config.SmileConfig;
 import smile_toolb.client.config.SmileToolbConfig;
@@ -18,6 +14,7 @@ import smile_toolb.client.dummy.DummySpawner;
 import smile_toolb.client.hud.BackportBarLink;
 import smile_toolb.client.hud.BarFeatureDetector;
 import smile_toolb.client.hud.ContextualBarController;
+import smile_toolb.client.hud.ModLinks;
 import smile_toolb.client.tts.TtsEngine;
 import smile_toolb.client.tts.VoiceRegistry;
 
@@ -44,19 +41,16 @@ public class SmileSToolbClient implements ClientModInitializer {
 		SmileConfig.get();
 		VoiceRegistry.get().loadCache();
 
-		// 版本相关的输入注入与上下文条选择都在库里按版本编译，这里只注册固定回调
+		// 本模组锁定 1.21.1：注入点直接对着该版本的 MC 签名写（见 client/mixin），
+		// 这里只注册固定回调。
 		ExitKeys.register();
-		BarSelection.register();
 		// 对第三方模组的注入点留在 toolb 的软目标 mixin 里（目标类名不随 MC 命名空间变化），
-		// 但业务规则注册到库的联动总线，注入类只做一次派发。
+		// 但业务规则注册到联动总线，注入类只做一次派发。
 		BackportBarLink.register();
-		// 聊天框草稿：注入点在库侧按版本编译，这里只注册「按连接地址持久化」的回调。
+		// 聊天框草稿：注入点在本模组，这里只注册「按连接地址持久化」的回调。
 		ChatDraftStore.register();
 		// 假人：全部走服务端 Carpet 命令，纯发包，不涉及任何注入点。
 		DummySpawner.register();
-		// 战斗辅助：护甲锁先注册（拦住往胸甲槽放鞘翅的容器操作），重锤流程依赖它锁甲
-		ArmorLock.register();
-		MaceSlam.register();
 
 		openConfigKey = Ui.key(SmileSToolb.MOD_ID, "key.smile_toolb.open_config", GLFW.GLFW_KEY_F8);
 		previewVoiceKey = Ui.key(SmileSToolb.MOD_ID, "key.smile_toolb.preview_voice", GLFW.GLFW_KEY_F9);

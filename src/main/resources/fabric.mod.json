@@ -40,7 +40,7 @@
 		"minecraft": "${minecraft_range}",
 		"java": "${java_range}",
 		"fabric-api": "*",
-		"smile_libbox": ">=1.0.26"
+		"smile_libbox": ">=1.0.28"
 	},
 	"suggests": {
 		"modmenu": "*"

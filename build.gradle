@@ -11,11 +11,9 @@ def mcVersion = stonecutter.current.version
 def javaRelease = (property('deps.java_release') as String).toInteger()
 def modId = property('mod.id')
 
-// 配置界面改成库内预设后，toolb 侧不再引用任何 MC 类型（连 ModMenu 那个 Screen 也用
-// 动态代理避开了），所以**产物只有一个 jar**，1.20.1 ~ 26.2 共用。
-// Stonecutter 的 8 个节点保留，作用是「按各版本 MC 各编译一遍」的回归检查：
-// 谁要是往源码里塞了 net.minecraft 引用，对应节点会直接编译失败。
-// 发布用 `python tools/build_release.py`，它会挑一个节点产物并交叉核对其余节点。
+// 配置界面改成库内预设后，toolb 侧不再依赖任何 GUI 库；
+// 但聊天草稿 / 退出键 / 上下文条这些注入点要直接对着 MC 的方法签名写，
+// 所以本模组锁定 Minecraft 1.21.1，只出一个 jar。
 version = property('mod.version')
 group = property('mod.group')
 base.archivesName = property('mod.id')
@@ -56,7 +54,7 @@ dependencies {
 	modImplementation "net.fabricmc:fabric-loader:${property('deps.fabric_loader')}"
 	modImplementation "net.fabricmc.fabric-api:fabric-api:${property('deps.fabric_api')}"
 
-	// 前置库：配置界面预设、注入点（聊天草稿 / 上下文条 / 按键）与跨版本门面
+	// 前置库：配置界面预设与跨版本门面（Ui / ConfigSpec / GameVersion 等）
 	modImplementation "smile_libbox:smile_libbox:${property('deps.libbox')}"
 
 	// Mod Menu：只为实现它那个「配置」按钮的入口，所以是 compileOnly ——
@@ -70,12 +68,12 @@ dependencies {
 }
 
 // fabric.mod.json 里需要按节点替换的字段。
-// 范围不再按节点走：一个 jar 要覆盖 1.20.1 ~ 26.2，写死成宽范围；
-// 具体某个版本能不能跑由前置库 `smile_libbox` 的对应产物决定。
+// toolb 锁定 Minecraft 1.21.1：版本范围写死成 1.21.1 那一段，
+// 别的版本请用前置库自己的版本。
 def replaceMeta = [
 		version        : project.version,
-		minecraft_range: '>=1.20.1',
-		java_range     : '>=17',
+		minecraft_range: '~1.21.1',
+		java_range     : '>=21',
 		mod_name       : property('mod.name'),
 		mod_authors    : property('mod.authors'),
 		mod_license    : property('mod.license')
@@ -95,11 +93,11 @@ tasks.withType(JavaCompile).configureEach {
 }
 
 // 实机验证用：把自检开关透传给开发客户端 JVM。
-// 用法 ./gradlew :1.20.1:runClient -Dsmile_toolb.selftest.open_config=true
+// 用法 ./gradlew :1.21.1:runClient -Dsmile_toolb.selftest.open_config=true
 tasks.withType(JavaExec).matching { it.name == 'runClient' }.configureEach {
 	systemProperty 'smile_toolb.selftest.open_config',
 			System.getProperty('smile_toolb.selftest.open_config', 'false')
-	// 调试 mixin 时用：./gradlew :1.20.1:runClient -Dmixin.debug.verbose=true
+	// 调试 mixin 时用：./gradlew :1.21.1:runClient -Dmixin.debug.verbose=true
 	systemProperty 'mixin.debug.verbose', System.getProperty('mixin.debug.verbose', 'false')
 	systemProperty 'mixin.debug.export', System.getProperty('mixin.debug.export', 'false')
 }

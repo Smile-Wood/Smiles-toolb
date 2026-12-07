@@ -2,8 +2,6 @@ package smile_toolb.client.config;
 
 import smile_libbox.api.ui.ConfigSpec;
 import smile_libbox.api.ui.Ui;
-import smile_toolb.client.combat.ArmorLock;
-import smile_toolb.client.combat.MaceSlam;
 import smile_toolb.client.dummy.DummySpawner;
 import smile_toolb.client.hud.BarFeatureDetector;
 import smile_toolb.client.tts.TtsEngine;
@@ -38,7 +36,6 @@ public final class SmileToolbConfig {
 				SmileConfig::save);
 
 		narratorPage(spec, config);
-		combatPage(spec, config);
 		miscPage(spec, config);
 		return spec;
 	}
@@ -79,52 +76,6 @@ public final class SmileToolbConfig {
 				() -> true, SmileToolbConfig::openVoiceList);
 		page.footer(() -> Ui.tr("smile_toolb.gui.button.preview"), () -> true,
 				() -> TtsEngine.get().playSample(Ui.tr("config.smile_toolb.sample")));
-	}
-
-	/** 战斗辅助页。 */
-	private static void combatPage(ConfigSpec spec, SmileConfig config) {
-		ConfigSpec.Page page = spec.page(Ui.tr("smile_toolb.gui.tab.combat"));
-
-		// 护甲锁：地形不适合鞘翅时，禁止盔甲栏被自动换成鞘翅
-		page.toggle("elytra_guard", Ui.tr("smile_toolb.config.elytra_guard"),
-				tip("elytra_guard"),
-				config.elytraGuardEnabled, true, bool((c, v) -> c.elytraGuardEnabled = v));
-
-		// 重锤猛击：锁定护甲 → 切重锤 → 落地前挥击 → 解锁
-		page.toggle("mace_slam", Ui.tr("smile_toolb.config.mace_slam"),
-				tip("mace_slam"),
-				config.maceSlamEnabled, true, bool((c, v) -> c.maceSlamEnabled = v));
-		ConfigSpec.Row slamRow = page.last();
-
-		page.toggle("mace_slam_sneak", Ui.tr("smile_toolb.config.mace_slam_sneak"),
-				tip("mace_slam_sneak"),
-				config.maceSlamRequireSneak, true, bool((c, v) -> c.maceSlamRequireSneak = v))
-				.last().requires(slamRow);
-		page.toggle("mace_slam_dive", Ui.tr("smile_toolb.config.mace_slam_dive"),
-				tip("mace_slam_dive"),
-				config.maceSlamDive, true, bool((c, v) -> c.maceSlamDive = v))
-				.last().requires(slamRow);
-		page.slider("mace_slam_reach", Ui.tr("smile_toolb.config.mace_slam_reach"),
-				tip("mace_slam_reach"),
-				config.maceSlamReach, 2, 6, 3, integer((c, v) -> c.maceSlamReach = v))
-				.last().requires(slamRow);
-		page.toggle("mace_slam_lead_auto", Ui.tr("smile_toolb.config.mace_slam_lead_auto"),
-				tip("mace_slam_lead_auto"),
-				config.maceSlamLeadAuto, true, bool((c, v) -> c.maceSlamLeadAuto = v))
-				.last().requires(slamRow);
-		page.slider("mace_slam_lead", Ui.tr("smile_toolb.config.mace_slam_lead"),
-				tip("mace_slam_lead"),
-				config.maceSlamLeadTicks, 1, 8, 2, integer((c, v) -> c.maceSlamLeadTicks = v))
-				.last().requires(slamRow);
-		page.toggle("mace_slam_resume", Ui.tr("smile_toolb.config.mace_slam_resume"),
-				tip("mace_slam_resume"),
-				config.maceSlamResumeFlight, true, bool((c, v) -> c.maceSlamResumeFlight = v))
-				.last().requires(slamRow);
-
-		// 底栏常驻一行状态：护甲锁当前状态 + 地形扫描结果，走查四个基准场景时直接看这里
-		page.bottom.text(ArmorLock::statusLine, 0xFFFFAA00);
-		// 右边补上延迟与提前量：高延迟玩家要能直接看到「为什么这一锤提前了 3 tick」
-		page.bottom.text(ConfigSpec.Bottom.Align.RIGHT, MaceSlam::leadLine, 0xFFAAAAAA);
 	}
 
 	/** 杂项页。 */

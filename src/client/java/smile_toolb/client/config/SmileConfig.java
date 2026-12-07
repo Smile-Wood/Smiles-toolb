@@ -115,69 +115,6 @@ public final class SmileConfig {
 	/** 退出按键映射总开关：启用后，在任意界面按下列表中的按键等同于按 Esc。 */
 	public boolean exitKeyEnabled = true;
 
-	// ---------------------------------------------------------------- 战斗辅助
-
-	/**
-	 * 鞘翅安全守卫：在「不适合穿鞘翅」的位置，禁止盔甲栏被自动换成鞘翅。
-	 *
-	 * <p>判定见 {@code smile_toolb.client.combat.Terrain}：净空 ≤ 3 格，
-	 * 或露天落脚面宽度 ≤ 3 格且两侧下方 5 格内没有 5×5 的安全平台。</p>
-	 */
-	public boolean elytraGuardEnabled = true;
-
-	/** 重锤猛击：下落中潜行、背包有重锤且附近有实体时，自动锁甲、切锤、落地前挥击。 */
-	public boolean maceSlamEnabled = true;
-
-	/** 重锤猛击是否要求按住潜行；关掉后只要在下落就会触发。 */
-	public boolean maceSlamRequireSneak = true;
-
-	/**
-	 * 原地下砸：滑翔中触发猛击时，把胸甲槽的鞘翅摘掉。
-	 *
-	 * <p>原版「身上没有可用的鞘翅就飞不了」，所以摘掉鞘翅就等于取消滑翔，
-	 * 人从当前位置往下掉——重锤猛击命中后不结算坠落伤害，正好用来砸下方的人。
-	 * <b>只取消滑翔，不动速度</b>：横向动量、WASD 全保留，落点不对可以自己微调。</p>
-	 *
-	 * <p>滑翔里必须低头（俯视 ≥ 60°）盯着正下方的目标、连续 3 tick 才动手：
-	 * 潜行键在滑翔时是原版的「低头加速下降」，按住它飞过生物是日常操作，
-	 * 只看按键会把人从半路拽下来。关掉之后滑翔中完全不干预。</p>
-	 */
-	public boolean maceSlamDive = true;
-
-	/**
-	 * 重锤猛击的「手长」（格），默认 3（原版交互距离）。
-	 *
-	 * <p>判定用两段：手长柱（脚下到手长范围）里有没有实体，以及 2 倍手长内的实体
-	 * 按当前速度外推后会不会撞进落点。实际挥击仍受原版交互距离限制。</p>
-	 */
-	public int maceSlamReach = 3;
-
-	/** 重锤猛击的提前量（tick）：预计还有几 tick 落地时挥击。 */
-	public int maceSlamLeadTicks = 2;
-
-	/**
-	 * 提前量按延迟自动计算（高延迟玩家用）。
-	 *
-	 * <p>攻击包在路上要飞半程，延迟 200ms 就是 2 tick：还按固定值在落地前 2 tick 发，
-	 * 服务端处理时人已经落地，猛击不成立。开启后取
-	 * {@code max(maceSlamLeadTicks, ceil(ping / 100) + 1)}——手动值当下限，
-	 * 自动值只会把它顶高。换算规则见 {@code combat/LeadEstimate}。</p>
-	 *
-	 * <p>关掉就严格按 {@link #maceSlamLeadTicks} 走，适合单人本地或延迟稳定且想自己
-	 * 精调的场合。</p>
-	 */
-	public boolean maceSlamLeadAuto = true;
-
-	/**
-	 * 无目标时恢复飞行：猛击收工后发现人还在空中、下方又没有可以砸的实体，
-	 * 就把鞘翅穿回去、把手换成烟花火箭。
-	 *
-	 * <p>砸完立刻被弹飞（风暴、爆炸、击退、怪物弹射）是常见情形：那一刻手上是剑、
-	 * 胸甲槽是护甲，飞不起来只能干看着自己往下掉。打开这个开关，落地后这一小段时间里
-	 * 只要满足「在空中 + 空中有 1.75 格以上 + 下方没东西可砸」，就把飞行装备装回去。</p>
-	 */
-	public boolean maceSlamResumeFlight = true;
-
 	/**
 	 * 退出按键列表，元素是键名（{@code key.mouse.4}、{@code key.keyboard.f13} 之类），
 	 * 键盘与鼠标键可以混用。键名解析由库按命名空间完成。
@@ -230,8 +167,6 @@ public final class SmileConfig {
 		this.chatDraftTtlSeconds = clamp(this.chatDraftTtlSeconds, 60, 3600);
 		this.dummyCount = clamp(this.dummyCount, 1, 50);
 		this.dummyIntervalTicks = clamp(this.dummyIntervalTicks, 1, 100);
-		this.maceSlamReach = clamp(this.maceSlamReach, 2, 6);
-		this.maceSlamLeadTicks = clamp(this.maceSlamLeadTicks, 1, 8);
 		if (this.voiceId == null) {
 			this.voiceId = "";
 		}

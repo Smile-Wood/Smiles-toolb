@@ -1,9 +1,12 @@
 {
 	"required": true,
 	"package": "smile_toolb.client.mixin",
-	"compatibilityLevel": "JAVA_17",
+	"compatibilityLevel": "JAVA_21",
 	"client": [
-		"NarratorFactoryMixin"
+		"NarratorFactoryMixin",
+		"ScreenKeyMixin",
+		"MouseMixin",
+		"ChatDraftMixin"
 	],
 	"injectors": {
 		"defaultRequire": 1

@@ -2,14 +2,13 @@
 
 [中文文档](README.zh-CN.md)
 
-A Fabric mod for Minecraft 1.20.1 – 26.2, **one jar for all versions**, depending only on the prerequisite library `Smile's Lib Box`. Its original feature is replacing the narrator's voice with a system speech engine.
+A Fabric mod for **Minecraft 1.21.1**, depending on the prerequisite library `Smile's Lib Box`. Its original feature is replacing the narrator's voice with a system speech engine.
 
 ## Features
 
 - **Narrator** — local OneCore / SAPI5 voices (fully offline) and Edge neural voices (online); switchable in the config screen. If synthesis fails it falls back to the vanilla narrator — never silence.
-- **Status bar control** (1.21.9+ / VanillaBackport) — keep the legacy experience bar, or use advanced mode to switch between experience / locator / charge bars by situation.
+- **Status bar control** (VanillaBackport) — keep the legacy experience bar, or use advanced mode to switch between experience / locator / charge bars by situation.
 - **Chat draft retention** — restores the last unsent input after reopening chat, rejoining, or logging in from another client; keyed only by server address.
-- **Combat assist** — armour lock with terrain guard, mace slam with latency-aware swing lead, and post-slam flight recovery.
 - **Quick dummy summon** — batch summon / remove Carpet dummies with adjustable count and send interval.
 - **Exit key mapping** — map any keyboard or mouse key to Esc.
 - **Config screen** — declarative pages rendered by the prerequisite library with vanilla widgets; no third-party GUI library needed.
@@ -26,7 +25,7 @@ Requires Windows 10+ for system speech; other platforms fall back to the vanilla
 
 ## Prerequisite library
 
-`Smile's Lib Box` publishes one jar per game version; its `smile_libbox.api` layer is pure Java, so this mod stays a single jar with zero `net/minecraft` references. Add `modImplementation "smile_libbox:smile_libbox:1.0.26+1.20.1"` and declare `"depends": { "smile_libbox": "*" }` in `fabric.mod.json`. Version-specific checks and adapter code live in the library; see its README for details.
+`Smile's Lib Box` publishes one jar per game version; its `smile_libbox.api` layer is pure Java. Add `modImplementation "smile_libbox:smile_libbox:1.0.28+1.21.1"` and declare `"depends": { "smile_libbox": "*" }` in `fabric.mod.json`. The library covers Minecraft 1.20.1 – 26.2 and owns the version-bound adapters for the config screen; this mod is locked to 1.21.1 because its own injection points (chat draft, exit keys) are written against that version's method signatures.
 
 Verification records and per-version checklists are in [`VERIFY.md`](VERIFY.md).
 
@@ -35,12 +34,12 @@ Verification records and per-version checklists are in [`VERIFY.md`](VERIFY.md).
 Build and publish the prerequisite library first, then build this mod (Gradle resolves the dependency during configuration):
 
 ```bash
-cd "../Smile's Lib Box" && ./gradlew build publishToMavenLocal
-cd "../Smile's toolb" && ./gradlew build
-cd "../Smile's toolb" && python tools/build_release.py   # collapse into one jar
+cd "../Smile's Lib Box" && ./gradlew :1.21.1:publishToMavenLocal
+cd "../Smile's toolb" && ./gradlew :1.21.1:build
+cd "../Smile's toolb" && python tools/build_release.py   # copy into build/libs
 ```
 
-JDK 21+ is enough for this mod (the two Stonecutter nodes compile for 17 / 21); only the library's 26.2 jar needs JDK 26's `javac`. To launch a development client: `./gradlew :1.20.1:runClient`.
+JDK 21+ is enough for this mod (Minecraft 1.21.1 targets Java 21). To launch a development client: `./gradlew :1.21.1:runClient`.
 
 ## License
 

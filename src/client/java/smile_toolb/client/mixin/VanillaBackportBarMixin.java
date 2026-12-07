@@ -4,7 +4,7 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
-import smile_libbox.api.link.ModLinks;
+import smile_toolb.client.hud.ModLinks;
 
 /**
  * VanillaBackport（1.20.1 的定位条 backport）的<b>薄注入点</b>。

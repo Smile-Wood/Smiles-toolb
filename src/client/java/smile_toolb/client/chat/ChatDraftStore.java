@@ -5,7 +5,7 @@ import com.google.gson.GsonBuilder;
 import com.google.gson.JsonSyntaxException;
 import net.fabricmc.loader.api.FabricLoader;
 import org.slf4j.Logger;
-import smile_libbox.api.event.ChatDraftEvents;
+import smile_toolb.client.compat.ChatDraftEvents;
 import smile_libbox.api.ui.Ui;
 import smile_toolb.SmileSToolb;
 import smile_toolb.client.config.SmileConfig;

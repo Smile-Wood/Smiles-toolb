@@ -24,17 +24,16 @@ stonecutter {
 	kotlinController = false
 	centralScript = 'build.gradle'
 
-	// toolb 源码零 net.minecraft 引用（版本相关的东西全在前置库的适配层里），
-	// 所以它只需要「一个基准节点 + 一个最新节点」两头夹逼，不需要每个版本各编一份：
-	//   1.20.1  —— 基准：Java 17 目标（class major 61），产物就从这里取；
-	//   1.21.11 —— 最新 intermediary 节点：最新的命名空间/API 下仍能编过、
-	//              字节码与基准逐字节相同，就说明这一份 jar 确实通用。
-	// 中间那 6 个节点（1.20.4/1.20.6/1.21.1/1.21.4/1.21.5/1.21.8）已归档到
-	// archived-versions/，需要时把 gradle.properties 拷回 versions/<版本>/ 并加进下面这行即可。
-	// 26.x 属于官方名代，由 lib 侧的 tools 脚本处理，因此不放进 Stonecutter。
+	// toolb 锁定 Minecraft 1.21.1：
+	//   聊天草稿 / 退出键 / 上下文条这些注入点都要直接对着 MC 的方法签名写，
+	//   与其维护一整套跨版本条件编译，不如把版本范围收窄到一个。
+	// 前置库 Smile's Lib Box 仍然是多版本产物（1.20.1 ~ 26.2），配置界面与
+	// 版本无关的门面都在库里；toolb 自己只锁 1.21.1。
+	// 其余版本节点保留在 archived-versions/，需要时把 gradle.properties 拷回
+	// versions/<版本>/ 并加进下面这行即可。
 	create(getRootProject()) {
-		versions '1.20.1', '1.21.11'
-		vcsVersion = '1.20.1'
+		versions '1.21.1'
+		vcsVersion = '1.21.1'
 	}
 }
 
@@ -43,18 +42,15 @@ rootProject.name = 'smile_toolb'
 // ---------------------------------------------------------------------------
 // 根工程的 runClient / runServer 转发
 // ---------------------------------------------------------------------------
-// loom 只应用在版本子工程上，所以 runClient 只存在于 :1.20.1 / :1.21.11。
+// loom 只应用在版本子工程上，所以 runClient 只存在于 :1.21.1。
 // 但 IDEA 的「快速启动」会照着根 build.gradle 里的 loom {} 生成配置，任务写成
 // 全限定路径 `:runClient`，于是报 "not found in root project"。
-// 这里在根工程挂同名任务转发到基准节点：
-//   IDEA 快速启动（`:runClient`）      —— 只命中根工程这一个任务，正常启动 1.20.1
+// 这里在根工程挂同名任务转发到版本节点：
+//   IDEA 快速启动（`:runClient`）      —— 只命中根工程这一个任务，正常启动 1.21.1
 //   命令行请写 `./gradlew :runClient`  —— 同样只有根工程
-// 注意：命令行**不要**写不带冒号的 `./gradlew runClient`，Gradle 的任务名匹配会
-// 把两个子工程的 runClient 一起选进任务图，等于连着拉两个客户端。
-// 要跑最新节点仍然显式写 `./gradlew :1.21.11:runClient`。
 gradle.projectsEvaluated {
     def root = gradle.rootProject
-    def baseline = root.findProject(':1.20.1')
+    def baseline = root.findProject(':1.21.1')
     if (baseline == null) {
         return
     }
@@ -64,7 +60,7 @@ gradle.projectsEvaluated {
         }
         root.tasks.register(name) {
             group = 'fabric'
-            description = "转发到 :1.20.1:${name}（根工程不应用 loom，运行任务只在版本子工程里）"
+            description = "转发到 :1.21.1:${name}（根工程不应用 loom，运行任务只在版本子工程里）"
             dependsOn "${baseline.path}:${name}"
         }
     }

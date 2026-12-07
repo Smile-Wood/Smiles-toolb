@@ -1,7 +1,7 @@
 package smile_toolb.client.hud;
 
 import org.slf4j.Logger;
-import smile_libbox.api.link.ModLinks;
+import smile_toolb.client.hud.ModLinks;
 import smile_libbox.api.ui.Ui;
 import smile_toolb.SmileSToolb;
 import smile_toolb.client.config.SmileConfig;
